@@ -21,8 +21,13 @@
           class="flex w-[300px] flex-col gap-0 p-0 sm:max-w-[320px]"
         >
           <SheetHeader class="border-b px-6 py-5 pr-12 text-left">
-            <SheetTitle class="text-base font-bold tracking-tight">
-              SélectionEncadrement
+            <SheetTitle class="flex items-center gap-2.5">
+              <img
+                src="/logo-144x144.png"
+                alt=""
+                class="h-8 w-8 rounded-lg object-cover"
+              />
+              Sélection
             </SheetTitle>
             <SheetDescription>
               Annonces de location et encadrement des loyers
@@ -52,11 +57,20 @@
         </SheetContent>
       </Sheet>
 
-      <router-link
-        to="/"
-        class="text-lg font-bold tracking-tight transition-opacity hover:opacity-80 sm:text-xl"
-      >
-        SélectionEncadrement
+      <router-link to="/" class="group flex items-center gap-2.5">
+        <img
+          src="/logo-144x144.png"
+          alt=""
+          class="h-9 w-9 rounded-xl object-cover shadow-sm transition-transform group-hover:scale-105"
+        />
+        <span class="flex flex-col leading-none">
+          <span class="text-base font-bold tracking-tight">Sélection</span>
+          <span
+            class="text-[11px] font-medium uppercase tracking-widest text-muted-foreground"
+          >
+            Encadrement
+          </span>
+        </span>
       </router-link>
 
       <nav class="ml-auto hidden items-center gap-1 md:flex">
