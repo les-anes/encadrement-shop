@@ -12,7 +12,6 @@ export {}
 declare module 'vue' {
   export interface GlobalComponents {
     ArrowIcon: typeof import('./src/components/icons/ArrowIcon.vue')['default']
-    Burger: typeof import('./src/components/menu/Burger.vue')['default']
     CardItem: typeof import('./src/components/CardItem.vue')['default']
     DropfiltersItem: typeof import('./src/components/DropfiltersItem.vue')['default']
     ListPage: typeof import('./src/components/ListPage.vue')['default']
@@ -23,7 +22,6 @@ declare module 'vue' {
     RouterView: typeof import('vue-router')['RouterView']
     SelectGroup: typeof import('reka-ui')['SelectGroup']
     SelectLabel: typeof import('reka-ui')['SelectLabel']
-    Sidebar: typeof import('./src/components/menu/Sidebar.vue')['default']
     StrokeIcon: typeof import('./src/components/icons/StrokeIcon.vue')['default']
   }
 }

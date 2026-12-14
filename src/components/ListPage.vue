@@ -1,24 +1,68 @@
 <template>
-  <div class="p-4">
-    <div ref="listPageRef" class="list-page" :class="{ '-dark': isDarkMode }">
-      <template v-for="ad of relevantAds" :key="ad._id">
-        <div class="card">
-          <div class="sub-card">
-            <Card :ad="ad" :isLoading="isLoading"></Card>
-          </div>
-        </div>
-      </template>
-
-      <div class="no-result" v-if="!relevantAds.length && !isLoading">
-        No result
+  <div
+    class="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-12 pt-4 sm:px-6 sm:pt-6"
+  >
+    <div ref="listPageRef" class="relative">
+      <div
+        v-if="relevantAds.length"
+        class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      >
+        <CardItem
+          v-for="ad of relevantAds"
+          :key="ad._id"
+          :ad="ad"
+          :isLoading="isLoading"
+        />
       </div>
 
-      <div class="center">
+      <div
+        v-else-if="isLoading"
+        class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      >
+        <div
+          v-for="index in 8"
+          :key="index"
+          class="overflow-hidden rounded-xl border bg-card p-4 shadow-sm"
+        >
+          <div class="flex items-center justify-between">
+            <Skeleton class="h-8 w-24" />
+            <Skeleton class="h-4 w-4 rounded-full" />
+          </div>
+          <div class="mt-4 space-y-3">
+            <Skeleton class="h-7 w-28" />
+            <div class="flex gap-2">
+              <Skeleton class="h-5 w-20 rounded-md" />
+              <Skeleton class="h-5 w-20 rounded-md" />
+            </div>
+            <Skeleton class="h-4 w-44" />
+          </div>
+          <div class="mt-6 border-t pt-3">
+            <Skeleton class="h-3.5 w-36" />
+          </div>
+        </div>
+      </div>
+
+      <div
+        v-else
+        class="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed py-24 text-center"
+      >
+        <ListFilter class="h-10 w-10 text-muted-foreground/60" />
+        <p class="text-lg font-semibold">Aucune annonce</p>
+        <p class="max-w-sm text-sm text-muted-foreground">
+          Aucune annonce ne correspond à ces critères. Essaie d'élargir les
+          filtres.
+        </p>
+      </div>
+
+      <div
+        v-if="isLoading && relevantAds.length"
+        class="flex justify-center py-8"
+      >
         <bounce-loader
           class="spinner"
           :loading="isLoading"
           color="#fdcd56"
-          :size="'100px'"
+          :size="'60px'"
         ></bounce-loader>
       </div>
     </div>
@@ -27,7 +71,9 @@
 
 <script lang="ts" setup>
   import { RelevantAdActionTypes } from "@/store/modules/relevantAd/action-types";
-  import Card from "@/components/CardItem.vue";
+  import CardItem from "@/components/CardItem.vue";
+  import { Skeleton } from "@/shadcn/ui/skeleton";
+  import { ListFilter } from "@lucide/vue";
   import {
     computed,
     onMounted,
@@ -50,10 +96,6 @@
 
   const isLoading = computed(
     () => store.getters[`${namespace}/getIsLoading`]
-  );
-
-  const isDarkMode = computed(
-    () => store.getters[`${namespace}/getIsDarkMode`]
   );
 
   const relevantAds = computed(
@@ -97,71 +139,3 @@
   });
 </script>
 
-<style scoped lang="scss">
-@use "@/assets/scss/variables.scss" as *;
-
-.list-page {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 2fr);
-  padding: 5rem;
-
-  .no-result {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-  }
-
-  &.-dark {
-    background-color: #050505;
-    border-radius: 5px;
-    .no-result {
-      color: white;
-    }
-
-    .card {
-      background-color: #050505;
-
-      ::v-deep(.content) {
-        box-shadow: 0px 0px 20px white;
-
-        &:hover {
-          box-shadow: 0px 0px 10px white;
-        }
-      }
-    }
-  }
-}
-
-.center {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.card {
-  padding-bottom: 100%;
-  position: relative;
-}
-
-.card.loading {
-  opacity: 0.5;
-}
-
-.sub-card {
-  position: absolute;
-  padding: 2em;
-  box-sizing: border-box;
-  height: 100%;
-  width: 100%;
-}
-
-@media screen and (max-width: $mobileSize) {
-  .list-page {
-    grid-template-columns: repeat(1, 2fr);
-    padding: 0;
-  }
-}
-</style>

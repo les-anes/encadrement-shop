@@ -1,36 +1,93 @@
 <template>
-  <div
-    class="content-card"
-    :class="{ loading: isLoading }"
+  <article
     v-if="!!ad?.url?.length"
+    class="group h-full"
+    :class="{ 'opacity-50': isLoading }"
   >
-    <a :href="ad.url" target="_blank">
-      <div class="content">
-        <div class="specs">
-          <div class="burry-disclaimer" v-if="isFromMap && ad?.blurry">
+    <a
+      :href="ad.url"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="block h-full rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    >
+      <div
+        class="flex h-full flex-col overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-primary/70 group-hover:shadow-md"
+      >
+        <div
+          class="flex items-center justify-between gap-2 border-b bg-muted/40 px-4 py-3"
+        >
+          <img
+            class="h-8 w-auto max-w-[130px] object-contain"
+            :src="imagePath"
+            :alt="ad?.website"
+          />
+          <ExternalLink
+            class="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+          />
+        </div>
+
+        <div class="flex flex-1 flex-col gap-3 p-4">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-baseline gap-1">
+              <span class="text-2xl font-bold tracking-tight">{{
+                ad?.price
+              }}</span>
+              <span class="text-sm font-medium text-muted-foreground">€</span>
+            </div>
+            <Badge v-if="ad?.exceeding" variant="destructive" class="shrink-0">
+              +{{ ad?.exceeding }}€
+            </Badge>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <Badge
+              v-if="ad?.roomCount"
+              variant="secondary"
+              class="font-medium"
+            >
+              <BedDouble class="h-3.5 w-3.5" />
+              {{ ad?.roomCount }} pièce{{ ad?.roomCount > 1 ? "s" : "" }}
+            </Badge>
+            <Badge v-if="ad?.surface" variant="secondary" class="font-medium">
+              <Ruler class="h-3.5 w-3.5" />
+              {{ ad?.surface }} m²
+            </Badge>
+          </div>
+
+          <div class="flex items-center gap-1.5 text-sm text-muted-foreground">
+            <MapPin class="h-4 w-4 shrink-0" />
+            <span class="truncate">
+              <span class="font-medium capitalize text-foreground">{{
+                ad?.city
+              }}</span>
+              <template v-if="ad?.district"> · {{ ad?.district }}</template>
+            </span>
+          </div>
+
+          <div
+            v-if="isFromMap && ad?.blurry"
+            class="rounded-md bg-muted px-2.5 py-1.5 text-xs italic text-muted-foreground"
+          >
             La localisation par coordonnées de cette annonce est imprécise.
           </div>
-          <div v-if="ad?.roomCount">
-            {{ ad?.roomCount }} pièce{{ ad?.roomCount > 1 ? "s" : "" }}
+
+          <div
+            class="mt-auto flex items-center gap-1.5 border-t pt-3 text-xs text-muted-foreground"
+          >
+            <Clock class="h-3.5 w-3.5 shrink-0" />
+            <span>{{ getDisplayableDate(ad?.createdAt) }}</span>
           </div>
-          <div v-if="ad?.surface">{{ ad?.surface }}m²</div>
-          <div class="location">
-            <span class="city">{{ ad?.city }}</span> - {{ ad?.district }}
-          </div>
-          <div>{{ ad?.price }}€</div>
-          <div v-if="ad?.exceeding" class="exceeding">+{{ ad?.exceeding }}€</div>
-          <div class="space"></div>
-          <div class="date">{{ getDisplayableDate(ad?.createdAt) }}</div>
         </div>
-        <img class="image" :src="imagePath" :alt="ad?.website" />
       </div>
     </a>
-  </div>
+  </article>
 </template>
 
 <script lang="ts" setup>
   import { computed, toRefs } from "vue";
   import { RelevantAd } from "@/store/modules/relevantAd/interfaces";
+  import { Badge } from "@/shadcn/ui/badge";
+  import { BedDouble, Clock, ExternalLink, MapPin, Ruler } from "@lucide/vue";
 
   const glob = import.meta.glob<{ default: string }>('@/assets/images/*-img.png', { eager: true })
   const images = Object.values(glob).map((image) => image.default)
@@ -101,74 +158,3 @@
   };
 </script>
 
-<style scoped lang="scss">
-.content-card {
-  height: 100%;
-  width: 100%;
-  min-width: 250px;
-
-  a {
-    color: #050505;
-  }
-}
-
-.content {
-  cursor: pointer;
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0px 0px 20px #050505;
-  border-radius: 8px;
-  background-color: white;
-}
-
-.content:hover {
-  box-shadow: 0px 0px 10px #050505;
-}
-
-.specs {
-  height: 100%;
-  width: 100%;
-  font-weight: 500;
-  padding: 1em;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-
-  & > .exceeding {
-    color: red;
-  }
-
-  & > .space {
-    flex: 1;
-  }
-
-  & > .burry-disclaimer {
-    font-style: italic;
-  }
-
-  & > .location > .city {
-    text-transform: capitalize;
-  }
-
-  & > .date {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  > div:not(:last-child) {
-    margin-bottom: 0.625em;
-  }
-}
-
-.image {
-  position: absolute;
-  width: 100%;
-  opacity: 0.2;
-  padding: 2em;
-  box-sizing: border-box;
-}
-</style>

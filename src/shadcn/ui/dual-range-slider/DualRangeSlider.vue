@@ -9,7 +9,7 @@
     v-bind="forwarded"
   >
     <SliderTrack
-      class="relative h-2 w-full data-[orientation=vertical]:w-2 grow overflow-hidden rounded-full bg-secondary"
+      class="relative h-1.5 w-full data-[orientation=vertical]:w-1.5 grow overflow-hidden rounded-full bg-secondary"
     >
       <SliderRange
         class="absolute h-full data-[orientation=vertical]:w-full bg-primary"
@@ -18,13 +18,13 @@
     <SliderThumb
       v-for="(value, index) in initialValue"
       :key="index"
-      class="relative block w-5 h-5 transition-colors border-2 rounded-full border-primary bg-background ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
+      class="relative block w-4 h-4 transition-colors border-2 rounded-full border-primary bg-background shadow-sm ring-offset-background hover:border-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50"
     >
       <span
         v-if="props.label"
         :class="
           cn(
-            'absolute flex w-full justify-center text-xs',
+            'absolute flex w-full justify-center text-xs tabular-nums text-muted-foreground',
             props.labelPosition === 'top' ? '-top-7' : 'top-4'
           )
         "

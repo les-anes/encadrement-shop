@@ -1,7 +1,18 @@
 <template>
-  <div class="flex flex-1 p-4">
-    <div class="map-page" :class="{ '-dark': isDarkMode, '-loading': isLoading }">
-      <l-map :use-global-leaflet="false" ref="mapRef" class="l-map" :zoom="zoom" :center="center">
+  <div
+    class="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 pb-10 pt-4 sm:px-6 sm:pt-6"
+  >
+    <div
+      class="map-page relative flex min-h-[440px] flex-1 flex-col overflow-hidden rounded-xl border bg-card shadow-sm"
+      :class="{ '-dark': isDarkMode, '-loading': isLoading }"
+    >
+      <l-map
+        :use-global-leaflet="false"
+        ref="mapRef"
+        class="l-map"
+        :zoom="zoom"
+        :center="center"
+      >
         <l-tile-layer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           layer-type="base"
@@ -21,12 +32,15 @@
           ><l-popup><MapPopup :ad="ad"></MapPopup></l-popup></l-marker>
         </template>
       </l-map>
-      <div class="center">
+      <div
+        v-if="isLoading"
+        class="absolute inset-0 z-[1100] flex items-center justify-center bg-background/50 backdrop-blur-[2px]"
+      >
         <bounce-loader
           class="spinner"
           :loading="isLoading"
           color="#fdcd56"
-          :size="'100px'"
+          :size="'80px'"
         ></bounce-loader>
       </div>
     </div>
@@ -167,51 +181,26 @@
 </script>
 
 <style scoped lang="scss">
-@use "@/assets/scss/variables.scss" as *;
-
 .l-map {
-  height: 100%;
-  border-radius: 8px;
+  flex: 1;
+  width: 100%;
+  height: auto !important;
   z-index: 2;
 }
 
 .map-page {
-  display: flex;
-  flex: 1;
-  padding: 2rem;
-
   &.-dark {
-    background-color: #050505;
-    border-radius: 5px;
+    :deep(.leaflet-tile-pane) {
+      filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9);
+    }
 
-    .card {
-      background-color: #050505;
-
-      ::v-deep(.content) {
-        box-shadow: 0px 0px 20px white;
-
-        &:hover {
-          box-shadow: 0px 0px 10px white;
-        }
-      }
+    :deep(.leaflet-container) {
+      background: hsl(var(--background));
     }
   }
 
   &.-loading .l-map {
-    opacity: 0.5;
-  }
-}
-
-.center {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-@media screen and (max-width: $mobileSize) {
-  .map-page {
-    padding: 0;
+    opacity: 0.6;
   }
 }
 </style>

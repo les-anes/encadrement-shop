@@ -1,45 +1,106 @@
 <template>
-  <div class="home">
+  <div class="home flex min-h-[100dvh] flex-col bg-background">
     <Menu></Menu>
-    <div class="title ml-12">
-      <h3>
-        La sélection d'annonces
-        <span v-if="isDarkMode" class="non">non </span>conformes de l'extension
-        <a class="link" href="https://encadrement-loyers.fr">Encadrement</a>
-      </h3>
-    </div>
-    <div v-if="isMounted" class="menu-filters flex space-x-4 flex-wrap items-center mt-2 ml-12 justify-evenly md:justify-start">
-      <Dropfilters
-        :options="filtersOptions"
-        :filtersCount="filtersCount"
-        @on-submit="changeFilters($event)"
-        @on-reset="changeFilters(null)"
-      />
-      <div class="py-4 flex flex-col space-y-2 flex-wrap items-center md:flex-row md:space-y-0 md:space-x-2 md:justify-start">
-        <div class="dark-toggle">
-          <Toggle
-            @change="handleDarkToggle"
-            :value="isDarkMode"
-            offLabel="Conforme"
-            onLabel="Non conforme"
-          />
-        </div>
-        <div class="map-toggle">
-          <Toggle
-            @change="handleMapToggle"
-            :value="isMapMode"
-            offLabel="Liste"
-            onLabel="Carte"
-          />
+    <section
+      class="mx-auto w-full max-w-[1600px] px-4 pt-6 sm:px-6 sm:pt-8"
+    >
+      <div class="flex flex-col gap-2">
+        <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">
+          La sélection d'annonces
+          <span v-if="isDarkMode" class="text-destructive">non </span>conformes
+          de l'extension
+          <a
+            class="rounded-sm bg-primary/40 px-1 underline decoration-primary decoration-2 underline-offset-4 transition-colors hover:bg-primary/70"
+            href="https://encadrement-loyers.fr"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Encadrement
+          </a>
+        </h1>
+        <p class="text-sm text-muted-foreground sm:text-base">
+          {{
+            isDarkMode
+              ? "Les annonces qui dépassent l'encadrement des loyers."
+              : "Les annonces qui respectent l'encadrement des loyers."
+          }}
+        </p>
+      </div>
+
+      <div
+        v-if="isMounted"
+        class="menu-filters mt-5 flex flex-wrap items-center gap-3"
+      >
+        <Dropfilters
+          :options="filtersOptions"
+          :filtersCount="filtersCount"
+          @on-submit="changeFilters($event)"
+          @on-reset="changeFilters(null)"
+        />
+        <div class="flex flex-wrap items-center gap-3 sm:ml-auto">
+          <label
+            class="flex cursor-pointer items-center gap-3 rounded-lg border bg-card px-3 py-2 shadow-xs transition-colors hover:bg-accent/50"
+          >
+            <span class="flex items-center gap-1.5 text-sm font-medium">
+              <ShieldAlert
+                v-if="isDarkMode"
+                class="h-4 w-4 text-destructive"
+              />
+              <ShieldCheck v-else class="h-4 w-4 text-muted-foreground" />
+              Non conforme
+            </span>
+            <Switch
+              :model-value="isDarkMode"
+              class="data-[state=checked]:bg-destructive"
+              @update:model-value="handleDarkToggle"
+            />
+          </label>
+
+          <div
+            class="flex items-center rounded-lg border bg-card p-1 shadow-xs"
+            role="tablist"
+            aria-label="Mode d'affichage"
+          >
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="!isMapMode"
+              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              :class="
+                !isMapMode
+                  ? 'bg-muted text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              "
+              @click="handleMapToggle(false)"
+            >
+              <List class="h-4 w-4" />
+              Liste
+            </button>
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="isMapMode"
+              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              :class="
+                isMapMode
+                  ? 'bg-muted text-foreground shadow-sm'
+                  : 'text-muted-foreground hover:text-foreground'
+              "
+              @click="handleMapToggle(true)"
+            >
+              <MapIcon class="h-4 w-4" />
+              Carte
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
     <router-view />
   </div>
 </template>
 
 <script lang="ts" setup>
-  import { computed, onMounted, ref, watchEffect } from "vue";
+  import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from "vue";
   import Menu from "@/components/menu/Menu.vue";
   import Dropfilters from "@/components/DropfiltersItem.vue";
   import { initialFilters } from "@/store/modules/relevantAd/state";
@@ -48,10 +109,9 @@
   import { useStore } from "vuex";
   import { useRoute } from "vue-router";
   import type { LocationQuery } from "vue-router";
-  import Toggle from '@vueform/toggle'
   import router from "@/router";
-
-  import "@vueform/toggle/themes/default.css";
+  import { List, Map as MapIcon, ShieldAlert, ShieldCheck } from "@lucide/vue";
+  import { Switch } from "@/shadcn/ui/switch";
 
   const namespace = "relevantAd";
 
@@ -65,6 +125,18 @@
   const isDarkMode = computed(
     () => store.getters[`relevantAd/getIsDarkMode`]
   );
+
+  watch(
+    isDarkMode,
+    (isDark) => {
+      document.documentElement.classList.toggle("dark", isDark);
+    },
+    { immediate: true }
+  );
+
+  onUnmounted(() => {
+    document.documentElement.classList.remove("dark");
+  });
 
   const isMapMode = computed(() => store.getters[`relevantAd/getIsMapMode`]);
 
@@ -91,6 +163,8 @@
 
   watchEffect(
     () => {
+      if (!isMounted.value) return;
+
       const { isLegal, ...query } = filtersOptions.value;
       const isDark = isLegal === false;
       const name = isDark
@@ -188,76 +262,3 @@
   };
 </script>
 
-<style scoped lang="scss">
-@use "@/assets/scss/variables.scss" as *;
-
-.home {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-
-.title > h3 {
-  margin-top: 1.5rem;
-
-  & > .non {
-    font-weight: 500;
-    color: red;
-  }
-
-  & > .link {
-    cursor: pointer;
-    text-decoration: none;
-    color: inherit;
-    text-shadow: 1px 1px $yellow;
-  }
-
-  & > .link:hover {
-    text-shadow: 2px 2px $yellow;
-  }
-}
-
-.menu-filters {
-  .map-toggle,
-  .dark-toggle {
-    ::v-deep(.toggle-container) {
-      &:focus {
-        box-shadow: 0 0 0 var(--toggle-ring-width, 3px)
-          var(--toggle-ring-color, rgba($yellow, 0.188));
-      }
-    }
-
-    ::v-deep(.toggle) {
-      font-weight: 500;
-      border-color: black;
-
-      &.toggle-off {
-        background: white;
-
-        .toggle-handle-off {
-          background: $yellow;
-        }
-      }
-    }
-  }
-
-  .map-toggle {
-    ::v-deep(.toggle) {
-      padding: 0 2rem 0 1.25rem;
-
-      &.toggle-on {
-        background: $yellow;
-      }
-    }
-  }
-
-  .dark-toggle {
-    ::v-deep(.toggle) {
-      padding: 0 5rem 0 1.25rem;
-      &.toggle-on {
-        background: red;
-      }
-    }
-  }
-}
-</style>

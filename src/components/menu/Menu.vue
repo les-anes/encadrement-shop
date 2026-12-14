@@ -1,131 +1,112 @@
 <template>
-  <div id="menu" class="menu">
-    <nav class="main-nav">
-      <Burger
-        :isBurgerActive="isPanelOpen"
-        @togglingSidebar="togglingSidebar(true)"
-      ></Burger>
-    </nav>
-    <Sidebar :isPanelOpen="isPanelOpen" @toggleClosing="togglingSidebar(false)">
-      <ul class="sidebar-panel-nav">
-        <li>
-          <router-link to="/">Sélection d'annonces</router-link>
-        </li>
-        <li>
-          <a class="encadrement-redirect" href="https://encadrement-loyers.fr"
-            >Encadrement</a
+  <header
+    class="sticky top-0 z-40 w-full border-b border-border/70 bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+  >
+    <div
+      class="mx-auto flex h-16 w-full max-w-[1600px] items-center gap-3 px-4 sm:px-6"
+    >
+      <Sheet :open="isPanelOpen" @update:open="isPanelOpen = $event">
+        <SheetTrigger as-child>
+          <Button
+            variant="ghost"
+            size="icon"
+            class="-ml-2"
+            aria-label="Ouvrir le menu"
           >
-        </li>
-      </ul>
-    </Sidebar>
-  </div>
+            <MenuIcon class="h-5 w-5" />
+          </Button>
+        </SheetTrigger>
+        <SheetContent
+          side="left"
+          class="flex w-[300px] flex-col gap-0 p-0 sm:max-w-[320px]"
+        >
+          <SheetHeader class="border-b px-6 py-5 pr-12 text-left">
+            <SheetTitle class="text-base font-bold tracking-tight">
+              SélectionEncadrement
+            </SheetTitle>
+            <SheetDescription>
+              Annonces de location et encadrement des loyers
+            </SheetDescription>
+          </SheetHeader>
+          <nav class="flex flex-col gap-1 p-4">
+            <router-link
+              to="/"
+              class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent"
+              :class="isHomeActive ? 'bg-accent text-foreground' : 'text-muted-foreground'"
+              @click="isPanelOpen = false"
+            >
+              <LayoutList class="h-4 w-4" />
+              Sélection d'annonces
+            </router-link>
+            <a
+              href="https://encadrement-loyers.fr"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary/15 hover:text-foreground"
+              @click="isPanelOpen = false"
+            >
+              <ExternalLink class="h-4 w-4" />
+              Encadrement
+            </a>
+          </nav>
+        </SheetContent>
+      </Sheet>
+
+      <router-link
+        to="/"
+        class="text-lg font-bold tracking-tight transition-opacity hover:opacity-80 sm:text-xl"
+      >
+        SélectionEncadrement
+      </router-link>
+
+      <nav class="ml-auto hidden items-center gap-1 md:flex">
+        <Button
+          as-child
+          variant="ghost"
+          size="sm"
+          :class="isHomeActive ? 'bg-accent text-foreground' : 'text-muted-foreground'"
+        >
+          <router-link to="/">
+            <LayoutList class="h-4 w-4" />
+            Annonces
+          </router-link>
+        </Button>
+        <Button
+          as-child
+          variant="outline"
+          size="sm"
+          class="border-primary/60 bg-primary/10 hover:bg-primary/20"
+        >
+          <a
+            href="https://encadrement-loyers.fr"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ExternalLink class="h-4 w-4" />
+            Encadrement
+          </a>
+        </Button>
+      </nav>
+    </div>
+  </header>
 </template>
 
 <script lang="ts" setup>
-  import Burger from "@/components/menu/Burger.vue";
-  import Sidebar from "@/components/menu/Sidebar.vue";
-  import { ref } from "vue";
+  import { computed, ref } from "vue";
+  import { useRoute } from "vue-router";
+  import { ExternalLink, LayoutList, Menu as MenuIcon } from "@lucide/vue";
+  import { Button } from "@/shadcn/ui/button";
+  import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetHeader,
+    SheetTitle,
+    SheetTrigger,
+  } from "@/shadcn/ui/sheet";
 
+  const route = useRoute();
   const isPanelOpen = ref(false);
-
-  const togglingSidebar = (isOpen: boolean) => {
-    isPanelOpen.value = isOpen;
-  }
+  const isHomeActive = computed(() => route.name !== "About");
 </script>
 
-<style scoped lang="scss">
-@use "@/assets/scss/variables.scss" as *;
-
-.slide-enter-active,
-.slide-leave-active {
-  transition: transform 200ms ease;
-}
-
-.slide-enter-from,
-.slide-leave-to {
-  transform: translateX(-100%);
-  transition: all 150ms ease-in 0s;
-}
-
-.main-nav {
-  display: flex;
-  padding: 0.5rem 0.8rem;
-}
-
-ul.sidebar-panel-nav {
-  padding-left: 0;
-  list-style-type: none;
-}
-
-ul.sidebar-panel-nav > li {
-  display: flex;
-  flex-direction: column;
-  padding: 0.5em 0;
-}
-
-ul.sidebar-panel-nav > li > .annexe-list {
-  display: flex;
-  flex-direction: column;
-  padding-left: 1.25em;
-}
-
-ul.sidebar-panel-nav > li > .annexe-list > a {
-  padding-top: 0.25em;
-}
-
-ul.sidebar-panel-nav > li a {
-  position: relative;
-  color: $deepblack;
-  text-decoration: none;
-  font-size: 1.5rem;
-  display: flex;
-  flex: 1;
-  cursor: pointer;
-  font-weight: 500;
-}
-
-ul.sidebar-panel-nav > li a:not(.router-link-active)::after {
-  position: absolute;
-  bottom: -2px;
-  content: "";
-  width: 100%;
-  height: 2px;
-  border-radius: 10px;
-  background: $deepblack;
-  transition: all 200ms ease;
-  transition-property: opacity, transform;
-  opacity: 0;
-  transform: translateX(-100%);
-}
-
-ul.sidebar-panel-nav > li a:not(.router-link-active):hover::after {
-  transform: translateX(0%);
-  opacity: 1;
-  transition: all 150ms ease-in 0s;
-  transition-property: opacity, transform;
-}
-
-ul.sidebar-panel-nav
-  > li
-  a.encadrement-redirect:not(.router-link-active) {
-  text-shadow: 1px 1px $yellow;
-}
-
-ul.sidebar-panel-nav
-  > li
-  a.encadrement-redirect:not(.router-link-active):hover {
-  text-shadow: 2px 2px $yellow;
-}
-
-ul.sidebar-panel-nav > li.-selected > a:not(.router-link-active)::after {
-  transform: translateX(0%);
-  opacity: 1;
-  transition: all 150ms ease-in 0s;
-  transition-property: opacity, transform;
-}
-
-ul.sidebar-panel-nav > li a.router-link-active {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-</style>

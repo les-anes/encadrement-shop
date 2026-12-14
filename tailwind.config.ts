@@ -20,6 +20,15 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: [
+          "Garnett",
+          "Avenir",
+          "Helvetica",
+          "Arial",
+          "sans-serif",
+        ],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

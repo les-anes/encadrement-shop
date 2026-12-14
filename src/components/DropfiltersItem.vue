@@ -1,123 +1,116 @@
 <template>
   <DropdownMenu :open="isOpen" @update:open="isOpen = $event">
     <DropdownMenuTrigger as-child>
-      <Button
-        variant="outline"
-        class="relative"
-      >
+      <Button variant="outline" class="gap-2">
+        <SlidersHorizontal class="h-4 w-4" />
         Filtres
-        <span v-if="filtersCount > 0" class="badge-count">{{
-          filtersCount
-        }}</span>
+        <Badge
+          v-if="filtersCount > 0"
+          variant="default"
+          class="ml-0.5 h-5 min-w-5 justify-center px-1.5"
+        >
+          {{ filtersCount }}
+        </Badge>
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent class="w-screen md:absolute md:w-80 lg:w-96">
-      <form class="p-5 space-y-6" @submit="onSubmit">
-        <FormField name="city">
-          <FormItem class="space-y-3">
-            <FormLabel>Ville</FormLabel>
-            <Popover v-model:open="isCityPopoverOpen">
-              <PopoverTrigger as-child>
-                <Button
-                  variant="outline"
-                  role="combobox"
-                  :aria-expanded="isCityPopoverOpen"
+    <DropdownMenuContent
+      align="start"
+      class="w-[calc(100vw-2rem)] max-w-[400px] p-0 sm:w-[380px]"
+    >
+      <form
+        class="flex max-h-[calc(100dvh-15rem)] flex-col"
+        @submit="onSubmit"
+      >
+        <div class="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
+          <FormField name="city">
+            <FormItem class="space-y-2.5">
+              <FormLabel>Ville</FormLabel>
+              <Popover v-model:open="isCityPopoverOpen">
+                <PopoverTrigger as-child>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    :aria-expanded="isCityPopoverOpen"
+                    class="w-full justify-between font-normal"
+                  >
+                    <span class="truncate">
+                      {{
+                        form.values.city
+                          ? cityDropdownOptions
+                              .flatMap((group) => group.options)
+                              .find(
+                                (option) =>
+                                  option.value === form.values.city
+                              )?.label
+                          : "Entre ta ville"
+                      }}
+                    </span>
+                    <ChevronDown class="h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  class="p-0"
+                  :style="{
+                    width: 'var(--reka-popover-trigger-width)',
+                  }"
                 >
-                  {{
-                    form.values.city
-                      ? cityDropdownOptions
-                        .flatMap((group) => group.options)
-                        .find(
-                          (option) =>
-                            option.value === form.values.city
-                        )?.label
-                      : "Entre ta ville"
-                  }}
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                class="popover-content"
-                :style="{
-                  width: 'var(--reka-popover-trigger-width)',
-                }"
-              >
-                <Command>
-                  <CommandInput
-                    class="h-9"
-                    placeholder="Rechercher une ville..."
-                  />
-                  <CommandEmpty>Pas de ville trouvée.</CommandEmpty>
-                  <CommandList>
-                    <CommandGroup
-                      v-for="group in cityDropdownOptions"
-                      :key="group.groupBy"
-                    >
-                      <SelectLabel>{{ group.groupBy }}</SelectLabel>
-                      <CommandItem
-                        v-for="option in group.options"
-                        :key="option.value"
-                        :value="option.value"
-                        @select="
-                          (ev) => {
-                            if (typeof ev.detail.value === 'string') {
-                              form.setFieldValue(
-                                'city',
-                                ev.detail.value
-                              );
-                            }
-                            isCityPopoverOpen = false;
-                          }
-                        "
+                  <Command>
+                    <CommandInput
+                      class="h-9"
+                      placeholder="Rechercher une ville..."
+                    />
+                    <CommandEmpty>Pas de ville trouvée.</CommandEmpty>
+                    <CommandList>
+                      <CommandGroup
+                        v-for="group in cityDropdownOptions"
+                        :key="group.groupBy"
                       >
-                        <CheckIcon
-                          :class="
-                            cn(
-                              'mr-2 h-4 w-4',
-                              form.values.city === option.value
-                                ? 'opacity-100'
-                                : 'opacity-0'
-                            )
+                        <SelectLabel>{{ group.groupBy }}</SelectLabel>
+                        <CommandItem
+                          v-for="option in group.options"
+                          :key="option.value"
+                          :value="option.value"
+                          @select="
+                            (ev) => {
+                              if (typeof ev.detail.value === 'string') {
+                                form.setFieldValue(
+                                  'city',
+                                  ev.detail.value
+                                );
+                              }
+                              isCityPopoverOpen = false;
+                            }
                           "
-                        />
-                        {{ option.label }}
-                      </CommandItem>
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-          </FormItem>
-        </FormField>
+                        >
+                          <CheckIcon
+                            :class="
+                              cn(
+                                'mr-2 h-4 w-4',
+                                form.values.city === option.value
+                                  ? 'opacity-100'
+                                  : 'opacity-0'
+                              )
+                            "
+                          />
+                          {{ option.label }}
+                        </CommandItem>
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+            </FormItem>
+          </FormField>
 
-        <FormField v-slot="{ componentField }" name="price">
-          <FormItem class="space-y-3 pb-4">
-            <FormLabel>
-              Loyer (€)
-              <span v-if="isFullRange(form.values.price, RANGE_LIMITS.priceValue)">
-                — Tous les loyers
-              </span>
-            </FormLabel>
-            <FormControl>
-              <DualRangeSlider
-                v-bind="componentField"
-                :label="(value: string) => value"
-                label-position="bottom"
-                :min="RANGE_LIMITS.priceValue[0]"
-                :max="RANGE_LIMITS.priceValue[1]"
-                :step="1"
-                :default-value="RANGE_LIMITS.priceValue"
-              />
-            </FormControl>
-          </FormItem>
-        </FormField>
-
-        <div v-show="isDarkMode">
-          <FormField v-slot="{ componentField }" name="exceeding">
-            <FormItem class="space-y-3 pb-4">
-              <FormLabel>
-                Dépassement 😈 (€)
-                <span v-if="isFullRange(form.values.exceeding, RANGE_LIMITS.exceedingValue)">
-                  — Tous les dépassements
+          <FormField v-slot="{ componentField }" name="price">
+            <FormItem class="space-y-4 pb-4">
+              <FormLabel class="flex items-center justify-between gap-2">
+                <span>Loyer (€)</span>
+                <span
+                  v-if="isFullRange(form.values.price, RANGE_LIMITS.priceValue)"
+                  class="text-xs font-normal text-muted-foreground"
+                >
+                  Tous les loyers
                 </span>
               </FormLabel>
               <FormControl>
@@ -125,117 +118,155 @@
                   v-bind="componentField"
                   :label="(value: string) => value"
                   label-position="bottom"
-                  :min="RANGE_LIMITS.exceedingValue[0]"
-                  :max="RANGE_LIMITS.exceedingValue[1]"
+                  :min="RANGE_LIMITS.priceValue[0]"
+                  :max="RANGE_LIMITS.priceValue[1]"
                   :step="1"
-                  :default-value="RANGE_LIMITS.exceedingValue"
+                  :default-value="RANGE_LIMITS.priceValue"
                 />
               </FormControl>
             </FormItem>
           </FormField>
-        </div>
 
-        <FormField v-slot="{ componentField }" name="surface">
-          <FormItem class="space-y-3 pb-4">
-            <FormLabel>
-              Surface (m²)
-              <span v-if="isFullRange(form.values.surface, RANGE_LIMITS.surfaceValue)">
-                — Toutes les surfaces
-              </span>
-            </FormLabel>
-            <FormControl>
-              <DualRangeSlider
-                v-bind="componentField"
-                :label="(value: string) => value"
-                label-position="bottom"
-                :min="RANGE_LIMITS.surfaceValue[0]"
-                :max="RANGE_LIMITS.surfaceValue[1]"
-                :step="1"
-                :default-value="RANGE_LIMITS.surfaceValue"
-              />
-            </FormControl>
-          </FormItem>
-        </FormField>
+          <div v-show="isDarkMode">
+            <FormField v-slot="{ componentField }" name="exceeding">
+              <FormItem class="space-y-4 pb-4">
+                <FormLabel class="flex items-center justify-between gap-2">
+                  <span>Dépassement (€)</span>
+                  <span
+                    v-if="isFullRange(form.values.exceeding, RANGE_LIMITS.exceedingValue)"
+                    class="text-xs font-normal text-muted-foreground"
+                  >
+                    Tous les dépassements
+                  </span>
+                </FormLabel>
+                <FormControl>
+                  <DualRangeSlider
+                    v-bind="componentField"
+                    :label="(value: string) => value"
+                    label-position="bottom"
+                    :min="RANGE_LIMITS.exceedingValue[0]"
+                    :max="RANGE_LIMITS.exceedingValue[1]"
+                    :step="1"
+                    :default-value="RANGE_LIMITS.exceedingValue"
+                  />
+                </FormControl>
+              </FormItem>
+            </FormField>
+          </div>
 
-        <FormField v-slot="{ componentField }" name="rooms">
-          <FormItem class="space-y-3 pb-4">
-            <FormLabel>
-              Nombre de pièce(s)
-              <span v-if="isFullRange(form.values.rooms, RANGE_LIMITS.roomValue)">
-                — Toutes les pièces
-              </span>
-            </FormLabel>
-            <FormControl>
-              <DualRangeSlider
-                v-bind="componentField"
-                :label="(value: string) => value"
-                label-position="bottom"
-                :min="RANGE_LIMITS.roomValue[0]"
-                :max="RANGE_LIMITS.roomValue[1]"
-                :step="1"
-                :default-value="RANGE_LIMITS.roomValue"
-              />
-            </FormControl>
-          </FormItem>
-        </FormField>
-
-        <FormField v-slot="{ componentField }" name="furnished">
-          <FormItem class="space-y-3">
-            <FormLabel>Meublé</FormLabel>
-            <Select v-bind="componentField">
-              <SelectTrigger>
-                <SelectValue placeholder="Sélectionner..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="option in furnishedDropdownOptions"
-                  :key="option.value"
-                  :value="option.value"
+          <FormField v-slot="{ componentField }" name="surface">
+            <FormItem class="space-y-4 pb-4">
+              <FormLabel class="flex items-center justify-between gap-2">
+                <span>Surface (m²)</span>
+                <span
+                  v-if="isFullRange(form.values.surface, RANGE_LIMITS.surfaceValue)"
+                  class="text-xs font-normal text-muted-foreground"
                 >
-                  {{ option.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FormItem>
-        </FormField>
+                  Toutes les surfaces
+                </span>
+              </FormLabel>
+              <FormControl>
+                <DualRangeSlider
+                  v-bind="componentField"
+                  :label="(value: string) => value"
+                  label-position="bottom"
+                  :min="RANGE_LIMITS.surfaceValue[0]"
+                  :max="RANGE_LIMITS.surfaceValue[1]"
+                  :step="1"
+                  :default-value="RANGE_LIMITS.surfaceValue"
+                />
+              </FormControl>
+            </FormItem>
+          </FormField>
 
-        <div v-show="hasHouse">
-          <FormField
-            v-slot="{ componentField }"
-            name="house"
-          >
-            <FormItem class="space-y-3">
-              <FormLabel>Maison</FormLabel>
+          <FormField v-slot="{ componentField }" name="rooms">
+            <FormItem class="space-y-4 pb-4">
+              <FormLabel class="flex items-center justify-between gap-2">
+                <span>Nombre de pièce(s)</span>
+                <span
+                  v-if="isFullRange(form.values.rooms, RANGE_LIMITS.roomValue)"
+                  class="text-xs font-normal text-muted-foreground"
+                >
+                  Toutes les pièces
+                </span>
+              </FormLabel>
+              <FormControl>
+                <DualRangeSlider
+                  v-bind="componentField"
+                  :label="(value: string) => value"
+                  label-position="bottom"
+                  :min="RANGE_LIMITS.roomValue[0]"
+                  :max="RANGE_LIMITS.roomValue[1]"
+                  :step="1"
+                  :default-value="RANGE_LIMITS.roomValue"
+                />
+              </FormControl>
+            </FormItem>
+          </FormField>
 
-              <Select
-                v-bind="componentField"
-                :open="isHasHouseSelectOpen"
-                @update:open="isHasHouseSelectOpen = $event"
-              >
-                <SelectTrigger :open="isHasHouseSelectOpen">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
+          <div class="grid grid-cols-2 gap-3">
+            <FormField v-slot="{ componentField }" name="furnished">
+              <FormItem class="space-y-2.5">
+                <FormLabel>Meublé</FormLabel>
+                <Select v-bind="componentField">
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sélectionner..." />
+                  </SelectTrigger>
+                  <SelectContent>
                     <SelectItem
-                      v-for="option in isHouseValueDropdownOptions"
+                      v-for="option in furnishedDropdownOptions"
                       :key="option.value"
                       :value="option.value"
                     >
                       {{ option.label }}
                     </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </FormItem>
-          </FormField>
+                  </SelectContent>
+                </Select>
+              </FormItem>
+            </FormField>
+
+            <div v-show="hasHouse">
+              <FormField v-slot="{ componentField }" name="house">
+                <FormItem class="space-y-2.5">
+                  <FormLabel>Type</FormLabel>
+
+                  <Select
+                    v-bind="componentField"
+                    :open="isHasHouseSelectOpen"
+                    @update:open="isHasHouseSelectOpen = $event"
+                  >
+                    <SelectTrigger :open="isHasHouseSelectOpen">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem
+                          v-for="option in isHouseValueDropdownOptions"
+                          :key="option.value"
+                          :value="option.value"
+                        >
+                          {{ option.label }}
+                        </SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </FormItem>
+              </FormField>
+            </div>
+          </div>
         </div>
 
-        <div class="flex justify-between mt-4">
-          <Button type="button" variant="outline" @click="onReset">
+        <div
+          class="flex items-center justify-between gap-2 border-t bg-muted/40 px-5 py-3"
+        >
+          <Button type="button" variant="outline" size="sm" @click="onReset">
+            <RotateCcw class="h-4 w-4" />
             Réinitialiser
           </Button>
-          <Button type="submit"> Appliquer </Button>
+          <Button type="submit" size="sm">
+            <Check class="h-4 w-4" />
+            Appliquer
+          </Button>
         </div>
       </form>
     </DropdownMenuContent>
@@ -244,6 +275,7 @@
 
 <script lang="ts" setup>
 import { Button } from "@/shadcn/ui/button";
+import { Badge } from "@/shadcn/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -251,6 +283,7 @@ import {
 } from "@/shadcn/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { CheckIcon } from "@radix-icons/vue";
+import { Check, ChevronDown, RotateCcw, SlidersHorizontal } from "@lucide/vue";
 import { DualRangeSlider } from "@/shadcn/ui/dual-range-slider";
 import { FormControl, FormField, FormItem, FormLabel } from "@/shadcn/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shadcn/ui/popover";
@@ -285,7 +318,6 @@ import {
 import { useForm } from "vee-validate";
 import { computed, ref, toRefs, watch } from "vue";
 
-import "@vueform/slider/themes/default.css";
 import store from "@/store";
 import { CityElement } from "@/store/modules/relevantAd/state-types";
 import { isFullRange, RANGE_LIMITS } from "@/store/modules/relevantAd/range-filters";
@@ -457,10 +489,3 @@ const onSubmit = form.handleSubmit((values) => {
 });
 </script>
 
-<style scoped lang="scss">
-@reference "../assets/index.css";
-
-.badge-count {
-  @apply absolute -top-2 -left-2 flex h-5 w-5 items-center justify-center rounded-full bg-black text-sm font-medium text-white;
-}
-</style>
